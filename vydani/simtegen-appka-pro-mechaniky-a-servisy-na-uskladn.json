@@ -1,9 +1,9 @@
 {
- "oznaceni": "nasazeni-20261204095624-59f9",
+ "oznaceni": "nasazeni-20261204114818-fb60",
  "stav": "success",
  "balicek": "cz.simtegen.pneusklad",
- "verze": "2026.12.04.0858",
- "kod": 1538458,
+ "verze": "2026.12.04.1050",
+ "kod": 1538570,
  "cilove_api": 36,
  "docasny_klic": false,
  "nahrano": true,
@@ -16,6 +16,6 @@
  "predplatne_play": true,
  "produkce": "preskoceno",
  "produkce_duvod": "aplikace ještě není v produkci — první vydání do produkce je ruční (Play Console)",
- "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/47301917036",
- "cas": "2026-12-04T09:01:38+00:00"
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/47319337005",
+ "cas": "2026-12-04T10:52:46+00:00"
 }
