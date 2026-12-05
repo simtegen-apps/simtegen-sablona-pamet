@@ -1,0 +1,121 @@
+# Využití účtu Cloudflare v číslech — pro hlídání limitů a útraty.
+#
+# Jednou denně se zeptá Cloudflare GraphQL Analytics API na včerejšek a na
+# měsíc do včerejška: požadavky Workers (a Pages Functions, umí-li to token),
+# řádky čtené a zapsané v D1 po databázích a jejich velikost. Výsledek jsou
+# jen celá čísla; do větve `metriky` repa šablony (soubor provoz/_ucet.json)
+# odchází ZAŠIFROVANÝ veřejným klíčem schránky (org variable
+# SIMTEGEN_KLIC_SCHRANKY), stejně jako metriky produktů. Do logu se žádné
+# číslo nevypisuje — repo i logy jsou veřejné.
+#
+# Token CLOUDFLARE_API_TOKEN (org secret) potřebuje navíc oprávnění
+# Account Analytics: Read. Bez něj se místo čísel uloží {"chyba": "opravneni"}.
+#
+# Běží jen v repu šablony s pamětí a jen z main; v produktových repech je
+# soubor zděděný a přeskočí se.
+
+name: Provoz
+
+on:
+  schedule:
+    - cron: "10 5 * * *"   # denně 05:10 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: vetev-metriky-provoz
+  cancel-in-progress: false
+
+jobs:
+  spocitej:
+    # Only from main and only in the template repo: the tool it runs must be
+    # the reviewed one, and products inherit a copy of this file that must
+    # never run with the org secrets.
+    if: github.ref == 'refs/heads/main' && github.repository == 'simtegen-apps/simtegen-sablona-pamet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+
+      # The tool runs next to the Cloudflare token: checked against a hash in
+      # this workflow file, which the bot token cannot write
+      # (py ops/otisky_vydani.py rewrites it).
+      - name: Otisk nastroje
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict <<'OTISKY'
+          04dc4757c3611a52158d0d4dcd5796fa7d17f3209cb69420cee65f64c45311e2  .github/nastroje/provoz_cloudflare.py
+          OTISKY
+
+      - name: Spocitej vyuziti
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p vystup
+          python3 -I .github/nastroje/provoz_cloudflare.py > vystup/_ucet.cisla
+
+      - name: Zasifruj
+        env:
+          KLIC_SCHRANKY: ${{ vars.SIMTEGEN_KLIC_SCHRANKY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KLIC_SCHRANKY:-}" ]; then
+            echo "Chybi org variable SIMTEGEN_KLIC_SCHRANKY (verejny klic schranky SimteGenu) - nic nezverejnuji."
+            rm -f vystup/_ucet.cisla
+            exit 1
+          fi
+          # The report cipher (schranka_sifra.js) for a whole file, as in
+          # metriky.yml: RSA-OAEP with SHA-256 in the chunks a 3072-bit key carries.
+          cat > sifruj.mjs <<'JS'
+          import { readFileSync } from "node:fs";
+          const jwk = JSON.parse(process.env.KLIC_SCHRANKY);
+          if (jwk.d !== undefined) throw new Error("SIMTEGEN_KLIC_SCHRANKY musi byt verejny klic, ne soukromy.");
+          const klic = await crypto.subtle.importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+          const data = new TextEncoder().encode(JSON.stringify(JSON.parse(readFileSync(0, "utf-8"))));
+          const radky = [];
+          for (let i = 0; i < data.length; i += 318) {
+            const blok = new Uint8Array(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, klic, data.slice(i, i + 318)));
+            radky.push(Buffer.from(blok).toString("base64"));
+          }
+          process.stdout.write("Vyuziti uctu Cloudflare. Sifrovane - cist je umi jen SimteGen.\n\n" +
+            "-----SIMTEGEN SIFRA v1-----\n" + radky.join("\n") + "\n-----KONEC SIFRY-----\n");
+          JS
+          node sifruj.mjs < vystup/_ucet.cisla > vystup/_ucet.json
+          rm -f vystup/_ucet.cisla
+
+      - name: Uloz do vetve metriky
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          git config --global user.name "SimteGen provoz"
+          git config --global user.email "simtegen@users.noreply.github.com"
+          # The Metriky workflow writes to the same branch: on a rejected
+          # push, start again from the fresh branch (never a force push).
+          for pokus in 1 2 3; do
+            rm -rf vetev
+            git clone -q --depth 1 --branch metriky "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git" vetev 2>/dev/null || {
+              mkdir vetev && git -C vetev init -q -b metriky
+              git -C vetev remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git"
+            }
+            mkdir -p vetev/provoz
+            cp vystup/_ucet.json vetev/provoz/_ucet.json
+            git -C vetev add -A
+            git -C vetev commit -q -m "provoz $(date -u +%F)" || { echo "beze zmeny"; exit 0; }
+            if git -C vetev push -q origin metriky 2>/dev/null; then
+              echo "Vyuziti ulozeno do vetve metriky."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Push do vetve metriky se nepovedl."
+          exit 1
