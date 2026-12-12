@@ -1,0 +1,226 @@
+# Upomínky před koncem zkušebního období — e-mail zákazníkovi, kterému končí
+# zkušební doba a ještě nezaplatil: 2–3 dny před koncem, den před koncem
+# a po konci (co dál funguje a jak pokračovat). Každá nejvýš jednou na účet.
+# A obnova: zákazníkovi, který platí fakturou, týden před koncem
+# předplaceného období (jednou za období; Google Play se obnovuje samo).
+# A odpověď: zákazníkovi, jehož hlášení firma vyřídila nebo odložila, odpověď
+# e-mailem (jednou za odpověď, jen odpovědi z posledních 3 dnů).
+# Logika a zdůvodnění: .github/nastroje/upominky.py.
+#
+# Proč tady: Pages Functions nemají plánovač, workflow soubory v produktech
+# se nikdy neaktualizují (token bota na ně nesmí) a repo šablony dostane
+# každý merge samo — stejně jako Metriky. Běží jen v repu šablony
+# (simtegen-sablona-pamet), pro každý produkt s databází `<repo>-db`;
+# v produktových repech je soubor zděděný a běh (i ruční) se přeskočí.
+# Ručně: Run workflow (`projekt` = jeden produkt, `nanecisto` = jen spočítat).
+#
+# Bez RESEND_API_KEY / EMAIL_ODESILATEL (org secret / variable) se nic
+# neposílá ani nezapisuje a běh skončí zeleně. Logy jsou veřejné, proto
+# v nich jsou jen počty, nikdy adresa. SimteGen na workflow soubory nesahá.
+
+name: Upominky
+
+on:
+  schedule:
+    - cron: "23 7 * * *"   # denně 07:23 UTC = 8:23 / 9:23 v Česku
+  workflow_dispatch:
+    inputs:
+      projekt:
+        description: "Název repa produktu (prázdné = všechny produkty s databází na Cloudflare)"
+        required: false
+        default: ""
+      nanecisto:
+        description: "Jen spočítat, komu by co odešlo — nic neposílat ani nezapisovat"
+        type: boolean
+        required: false
+        default: false
+
+# Two runs at once would race for the same claims; the primary key keeps
+# them from sending twice, but one queue is simpler to read in the log.
+concurrency:
+  group: upominky
+  cancel-in-progress: false
+
+env:
+  # One exact wrangler for every call (a SimteGen test keeps it equal
+  # everywhere); bump by hand to a release at least two weeks old.
+  WRANGLER: wrangler@3.114.17
+
+jobs:
+  posli:
+    # Only from main. The workflow file is the same on every branch (the
+    # bot token may not touch workflows), the scripts it runs are not: a
+    # branch pushed with a stolen token could carry its own .github/nastroje
+    # (over_pokyn.py included) next to these secrets. And only in the
+    # template repo: products inherit a copy of this file, and that copy
+    # must never run with the org secrets.
+    if: github.ref == 'refs/heads/main' && github.repository == 'simtegen-apps/simtegen-sablona-pamet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      zaznam: ${{ steps.rozesilka.outputs.zaznam }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+          package-manager-cache: false
+
+      # One exact wrangler from the committed lockfile (integrity hashes), no
+      # install scripts, nothing looked up in the registry at run time. The
+      # files are checked against hashes in this workflow file, which the bot
+      # token cannot write (py ops/otisky_vydani.py rewrites them).
+      - name: Wrangler
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict <<'OTISKY'
+          4fcbcc058abacae2ac38480d798fdfecb8690e33274211055a3a8cff302a261f  .github/nastroje/wrangler.package.json
+          1d85c79d1b64c522d125c07ab8d6eea85f7e3eac60e8c308f4154a3725016b5d  .github/nastroje/wrangler.lock.json
+          OTISKY
+          w="$RUNNER_TEMP/wrangler"
+          mkdir -p "$w"
+          cp .github/nastroje/wrangler.package.json "$w/package.json"
+          cp .github/nastroje/wrangler.lock.json "$w/package-lock.json"
+          (cd "$w" && npm ci --ignore-scripts --no-audit --no-fund --silent)
+          [ "$(jq -r .version "$w/node_modules/wrangler/package.json")" = "${WRANGLER##*@}" ] || {
+            echo "Zamceny wrangler neni verze z WRANGLER."; exit 1; }
+          echo "$w/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Posli upominky
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_ODESILATEL: ${{ vars.EMAIL_ODESILATEL }}
+          PROJEKT_VSTUP: ${{ inputs.projekt }}
+          PRODUKTY: ${{ vars.SIMTEGEN_PRODUKTY }}
+          REPO_NAME: ${{ github.event.repository.name }}
+          VLASTNIK: ${{ github.repository_owner }}
+          NANECISTO: ${{ inputs.nanecisto }}
+          ROZESILKA_SOUBOR: ${{ runner.temp }}/rozesilka/cisla.json
+        run: python3 .github/nastroje/upominky.py
+
+      # How the notice of a changed legal text went out (numbers, days,
+      # document names — never an address) leaves this job only encrypted
+      # with the inbox's PUBLIC key (a variable, not a secret; this step has
+      # none), one file per product: the job zapis stores each next to the
+      # others, so a manual run for one product never overwrites another's
+      # record (manifest_pr.nacti_rozesilku reads pravni/rozesilka/<repo>.json).
+      # Also after a failed send: a record with errors is the one SimteGen
+      # needs to move the effective day (manifest_pr.posun_tick).
+      - name: Zasifruj zaznam rozesilky
+        id: rozesilka
+        if: ${{ !cancelled() }}
+        env:
+          KLIC_SCHRANKY: ${{ vars.SIMTEGEN_KLIC_SCHRANKY }}
+          ROZESILKA_SOUBOR: ${{ runner.temp }}/rozesilka/cisla.json
+        run: |
+          set -euo pipefail
+          if [ ! -s "$ROZESILKA_SOUBOR" ]; then
+            echo "Zaznam rozesilky nevznikl (nanecisto, bez e-mailu nebo chyba pred zapisem)."
+            echo "zaznam=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ -z "${KLIC_SCHRANKY:-}" ]; then
+            echo "Chybi org variable SIMTEGEN_KLIC_SCHRANKY (verejny klic schranky SimteGenu) - zaznam rozesilky neukladam."
+            rm -f "$ROZESILKA_SOUBOR"
+            echo "zaznam=0" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cil="$RUNNER_TEMP/rozesilka/sifra"
+          mkdir -p "$cil"
+          # The report cipher (schranka_sifra.js) as in metriky.yml, per
+          # product; a name that is not a product repository is skipped.
+          cat > "$RUNNER_TEMP/rozesilka/sifruj.mjs" <<'JS'
+          import { readFileSync, writeFileSync } from "node:fs";
+          const jwk = JSON.parse(process.env.KLIC_SCHRANKY);
+          if (jwk.d !== undefined) throw new Error("SIMTEGEN_KLIC_SCHRANKY musi byt verejny klic, ne soukromy.");
+          const klic = await crypto.subtle.importKey("jwk", jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+          const vse = JSON.parse(readFileSync(process.argv[2], "utf-8")).rozesilka || {};
+          for (const [repo, zaznam] of Object.entries(vse)) {
+            if (!/^simtegen-[a-z0-9-]{1,80}$/.test(repo) || !zaznam || typeof zaznam !== "object") continue;
+            const data = new TextEncoder().encode(JSON.stringify({ rozesilka: { [repo]: zaznam } }));
+            const radky = [];
+            for (let i = 0; i < data.length; i += 318) {
+              const blok = new Uint8Array(await crypto.subtle.encrypt({ name: "RSA-OAEP" }, klic, data.slice(i, i + 318)));
+              radky.push(Buffer.from(blok).toString("base64"));
+            }
+            writeFileSync(`${process.argv[3]}/${repo}.json`, "Rozesilka oznameni. Sifrovane - cist je umi jen SimteGen.\n\n" +
+              "-----SIMTEGEN SIFRA v1-----\n" + radky.join("\n") + "\n-----KONEC SIFRY-----\n");
+          }
+          JS
+          node "$RUNNER_TEMP/rozesilka/sifruj.mjs" "$ROZESILKA_SOUBOR" "$cil"
+          rm -f "$ROZESILKA_SOUBOR"
+          if ls "$cil"/*.json >/dev/null 2>&1; then
+            echo "zaznam=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "zaznam=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Encrypted files only (artifacts of a public repository can be
+      # downloaded by any signed-in GitHub user); a day is enough.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() && steps.rozesilka.outputs.zaznam == '1' }}
+        with:
+          name: rozesilka
+          path: ${{ runner.temp }}/rozesilka/sifra
+          if-no-files-found: error
+          retention-days: 1
+
+  zapis:
+    # Stores the encrypted rollout record in the metriky branch. A job of
+    # its own: write access to the repository never sits next to the
+    # Cloudflare and Resend secrets, and this job holds no secret and runs
+    # no code from the repository (no checkout — git on the files it
+    # downloaded, a file name only when it is a product repository's).
+    # Each product is its own file, so the write replaces only the products
+    # of this run and keeps the others. Never a force push.
+    needs: posli
+    if: ${{ !cancelled() && needs.posli.outputs.zaznam == '1' && github.ref == 'refs/heads/main' && github.repository == 'simtegen-apps/simtegen-sablona-pamet' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: rozesilka
+          path: ${{ runner.temp }}/rozesilka
+
+      - name: Uloz do vetve metriky
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          zdroj="$RUNNER_TEMP/rozesilka"
+          git config --global user.name "SimteGen upominky"
+          git config --global user.email "simtegen@users.noreply.github.com"
+          # Metriky and Provoz write to the same branch: on a rejected push,
+          # start again from the fresh branch (never a force push).
+          for pokus in 1 2 3; do
+            rm -rf vetev
+            git clone -q --depth 1 --branch metriky "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git" vetev 2>/dev/null || {
+              mkdir vetev && git -C vetev init -q -b metriky
+              git -C vetev remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git"
+            }
+            mkdir -p vetev/pravni/rozesilka
+            for f in "$zdroj"/*.json; do
+              jmeno="$(basename "$f")"
+              if [[ ! "$jmeno" =~ ^simtegen-[a-z0-9-]{1,80}\.json$ ]]; then
+                echo "Preskakuji soubor, ktery neni zaznam produktu."
+                continue
+              fi
+              cp "$f" "vetev/pravni/rozesilka/$jmeno"
+            done
+            git -C vetev add -A pravni/rozesilka
+            git -C vetev commit -q -m "rozesilka $(date -u +%F)" || { echo "beze zmeny"; exit 0; }
+            if git -C vetev push -q origin metriky 2>/dev/null; then
+              echo "Zaznam rozesilky ulozen do vetve metriky."
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Push do vetve metriky se nepovedl."
+          exit 1
