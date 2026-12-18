@@ -1,0 +1,233 @@
+{
+ "_": "GENEROVANÝ SOUBOR (py ops/otisky_vydani.py) — sha256 obsahu souborů šablony, kterým CI dává výjimku podle jména (veřejné endpointy, zápis do chráněných tabulek, migrace šablony). Soubor téhož jména s jiným obsahem se kontroluje jako vlastní kód produktu. Jen přibývá: produkt s dřívější verzí šablony musí projít, dokud ho obnova šablony nesrovná — kromě hranice databáze a zapisovatelů šablony (oddíl aktualni): ty platí jen v aktuální verzi. Oddíl soubory se ručně needituje. Oddíl repa: migrace, které jeden živý produkt už spustil v produkci (zápis do chráněné tabulky) — platí jen v tom repu, ničivé příkazy chtějí podpis vždy; přidává se jen ručně v PR, které čte člověk.",
+ "soubory": {
+  "ai.js": [
+   "7e95f757c7e7f8eaad7ddf57375edddc8c839bf5a3cff5ca5fe72ae50843c9e6"
+  ],
+  "d1_hranice.js": [
+   "ea8a23636f663c56112e6047ab4d04bd642b007281542f3bfa2f9d90c5d702ba"
+  ],
+  "db/migrace/0001_zaklad.sql": [
+   "7b162155412ad9929e72efce6ef194170a571ae1d2d3b09bf66c1f0c3e853454"
+  ],
+  "db/migrace/0002_predplatne.sql": [
+   "4c250ab456733d73695121f1fc890fdfbee64cc46c2da352be72bb87303066f0"
+  ],
+  "db/migrace/0003_hlaseni.sql": [
+   "2a148e35d45c0e1dfd2214f1bf6c6d7caa86d462f9a08cd244bb473e998065d1"
+  ],
+  "db/migrace/0004_platby.sql": [
+   "ae6123192c477ca7a20cbe4a5a2207b89eae116e42969fb6874cbb739c399ff3"
+  ],
+  "db/migrace/0005_objednavky.sql": [
+   "a8517e8a55e16283cf2fd2edfa9cf60d077fa5a084c711e7f19c208e3a8e9f1d"
+  ],
+  "db/migrace/0006_navstevy.sql": [
+   "a93ea338cee00c6f52f217e5cdd29951a77cea15c97cff09c4c8fcd98b048e4d"
+  ],
+  "db/migrace/0900_play_nakupy.sql": [
+   "de2efd04a214fc806f94b2be123c990bdcc7a4a535d818e62d28daa1422b4e46"
+  ],
+  "db/migrace/0905_play_vracene.sql": [
+   "23ba2f9ad2160b0e5fcca3e122987c82ac565317da38bf9c9ffad6aa297d2c4a"
+  ],
+  "db/migrace/0910_zdroje.sql": [
+   "131b5c6cdc959cf28f72a485b67b15621e78860672ce22b9f630693ba7c082ba"
+  ],
+  "db/migrace/0920_konverze.sql": [
+   "e7ba78fe287eb419f6aa6a99ed633c0dc5896d8f90416dc166812ad2bb3f0e99"
+  ],
+  "db/migrace/0930_chyby_stranek.sql": [
+   "ae6f2b3e0988c8c3f8caea5650cc3b467a8f36aeeedc1c638ed0475f9fe7927f"
+  ],
+  "db/migrace/0940_ochrana.sql": [
+   "5865015eadea62c3e9fa39d73cb665eeefc3b6ae5ba08e6ec1832b857f586bc3"
+  ],
+  "db/migrace/0950_jazyk.sql": [
+   "8a9c1ec916a077b8bc0b9025383a0d537b407f79bfbe621e49d0e5900aa8b811"
+  ],
+  "db/migrace/0960_odchody.sql": [
+   "d1ae29a01c35143af355cada4a98e7a6e20212ac455178ff9f024854ee524de0"
+  ],
+  "db/migrace/0970_zkusebni_po_smazani.sql": [
+   "b4dd8f80997b305734a770f1795cd77ef8f83efd84a59304e1aa7ae88376a4e8"
+  ],
+  "db/migrace/0980_odstoupeni.sql": [
+   "b02e14757cfa89320883dc4dc608889db3fa957cec16d87bc880a6bb2b6b72de"
+  ],
+  "db/migrace/0985_splatnost.sql": [
+   "41b351cc96149f0ddc22e035cb35c68448d252bc5f0493c33bb2086a4abb9b19"
+  ],
+  "db/migrace/0990_ai.sql": [
+   "ecfccc2adb63a342099f0dbd7fb223167cee8aa9f766b92392ccec50d578304c"
+  ],
+  "db/migrace/0991_ai_souhlas.sql": [
+   "65e3679e59a56e94ef982d7225586cda735f8aee2942d744bf8e38363e9bd630"
+  ],
+  "db/migrace/0992_ai_foto.sql": [
+   "a9e45b9dc70f3f7c6db786c67babf3bcb429bb7e0b768cd9a71fcb50782e0762"
+  ],
+  "email_obal.js": [
+   "4733f6c16878210d4d14e6436b98bc7f34f19a42247968ebee1431580566c313"
+  ],
+  "functions/_middleware.js": [
+   "c25d9c4fcbe97991fc368f31165fac28fd2d7bdc4ceeb9b2dc7691fac6df4d15"
+  ],
+  "functions/api/_middleware.js": [
+   "15aefb2730f4db01de77f465aff6b81472e85f9f44174cf5116948d476c6b809"
+  ],
+  "functions/api/ai-stav.js": [
+   "98fa6784d9d2b9dd55fcc31bc20beed05aaaf92d92d4eb0a0132d1799dd0eb99"
+  ],
+  "functions/api/ai/mereni.js": [
+   "2073125c0fd349674a237f240d2d79722acdaa8bbb33efb687b29c792959089a"
+  ],
+  "functions/api/ai/nahlasit.js": [
+   "77951714a5c5dd6ba67984911d865ac5ba02dfe717038e581c226daacfb0e888"
+  ],
+  "functions/api/ai/nastaveni.js": [
+   "30628d2551e346f86ab08a7fcd0f1b00118b1b334733a4296be5eb508c3a975a"
+  ],
+  "functions/api/ai/navrh.js": [
+   "c2a8fe0823aba6e799fe88373841aea9f9097ba5705a275c4bb6f68ca2d867c1"
+  ],
+  "functions/api/ai/souhrn.js": [
+   "9e509005ac28f341539307843801a99e7e5562d5713dbbead7375dc1033e77d2"
+  ],
+  "functions/api/chyba-stranky.js": [
+   "349b76083044c1422e8d48d95cfe768a8238a849334b39bf36414663ffdaa8e1"
+  ],
+  "functions/api/jazyk.js": [
+   "e0288d664de0e432747a1b62b69485fab5926e06e6c6072ee7144317c89f635a"
+  ],
+  "functions/api/kontrolni-prihlaseni.js": [
+   "6b6529a394c12c2773e1793dd079bf8693c7255756de8e2dd22a4c08f4a556a9"
+  ],
+  "functions/api/nahlasit.js": [
+   "8344a795d10e58c6f84ec4e6b28f61013de9e549c24bf67c7f1b97c9da9970ca"
+  ],
+  "functions/api/navsteva.js": [
+   "3dfbfab551ef4fab46faa753df9df535c3fcfdf505524b34bccad016739139e5"
+  ],
+  "functions/api/odchod.js": [
+   "03ecf8f407df1114b0b467450169f9e7096784d86ca8f1ad19bf4981b26308cf"
+  ],
+  "functions/api/odhlaseni.js": [
+   "19716e267f3a50162d5572a26c205e20903f3f45323c38535db131a583462d4b",
+   "8d44c5fe7e45464701b346a363dddda30dfb901817f23721fae276a7b3ccb78a"
+  ],
+  "functions/api/overeni.js": [
+   "1b30d49d226d7cc8122f73eace67180d69a8d9954e1f311b07a46ebb8381b797",
+   "349b2cfe7f1e0a7ee7e8f94cb32244769f65dea77779e4186d04bc3a472d7c12",
+   "8d336f4917971925d6f2df0ec23ca23afcf18607ce18a4ac3a279a1ec143c8a4"
+  ],
+  "functions/api/play.js": [
+   "f3bb24e0acd4a3df2191f65e19f257a5477f3b30d87596f7096f7630ff1f9a16"
+  ],
+  "functions/api/prihlaseni.js": [
+   "29ee9763596b7a56d6564aa84d982aa51320af6ad2375c6bebdbba91013ecdc7",
+   "2d324cf07f7caddf0090db9670918207831e18d3a427fd2e9e32965033f5012c",
+   "4ca433c0eeb93eed5103a4f49ed04f739ab3f1ef2d7a88507650623c2bdbff0f"
+  ],
+  "functions/api/prostredi.js": [
+   "bf958e694237abb5cffffe975cb97c11f837314a12950f28ee4fab544efd47c3"
+  ],
+  "functions/api/provoz.js": [
+   "b27897b45848f0fa2e5036ae084f157ee91d3b0f97b52cb9ee3c97323180c4b2",
+   "c0c1e7119410d7e8cf1239a96eb5bd91afbc41501c6109e6131b8adcb72dc663"
+  ],
+  "functions/api/schranka-odpoved.js": [
+   "2d61844f01c4eba6d0406945720ec08556d87dee7d53db509a020291ba139b36"
+  ],
+  "functions/api/ucet/_middleware.js": [
+   "ef68075ed053e0d9eb0cea7a68f05bb8c9b3f66ac4bb7fbd427b52a9dba85c2a"
+  ],
+  "functions/api/ucet/export.js": [
+   "16019bebf55d01da5aabc3d3130b30c04cacc39fb50c2d4e47532088f14215c1",
+   "683549e8b3da5039b362b99b6a074db2ca2abdb14de948b26f4789d78619041b"
+  ],
+  "functions/api/ucet/smazat.js": [
+   "af1fef2608a4f903fb4d92e4ff5c56b09dbc185c4fa8a303877d5b5c312635e3"
+  ],
+  "functions/api/ukazka-uctu.js": [
+   "b995f9938e083f224bba4e22bc57934ef83abe8c1dc5ac663c29842ba4cfbc44"
+  ],
+  "functions/api/ukazka.js": [
+   "c93c9a38a34af8b8f73fbd74d85996ef8306ad9a3f5f3c62fe4ff90f063b06a7"
+  ],
+  "ochrana.js": [
+   "6d3299f56e1a3ab0cadeebf70bbb5b59fed8d133673cb41d7c8f43ffa8f8498c"
+  ],
+  "play_nakupy.js": [
+   "92f56165660bae58a15e330234ff9759142b0613946c6ca30778678ad5ca5257"
+  ],
+  "schranka_sifra.js": [
+   "58b8eff5e97162b5d865f82349f4fa06d6498f6d13bec2b7cd214c5cd1ec1d60"
+  ],
+  "zamek.js": [
+   "355c57a87aaafb2197764e4b515648bcb613412acf8b76c53aec7eb5b5bf83d2"
+  ]
+ },
+ "aktualni": {
+  "ai.js": "7e95f757c7e7f8eaad7ddf57375edddc8c839bf5a3cff5ca5fe72ae50843c9e6",
+  "d1_hranice.js": "ea8a23636f663c56112e6047ab4d04bd642b007281542f3bfa2f9d90c5d702ba",
+  "email_obal.js": "4733f6c16878210d4d14e6436b98bc7f34f19a42247968ebee1431580566c313",
+  "functions/_middleware.js": "c25d9c4fcbe97991fc368f31165fac28fd2d7bdc4ceeb9b2dc7691fac6df4d15",
+  "functions/api/_middleware.js": "15aefb2730f4db01de77f465aff6b81472e85f9f44174cf5116948d476c6b809",
+  "functions/api/ai/mereni.js": "2073125c0fd349674a237f240d2d79722acdaa8bbb33efb687b29c792959089a",
+  "functions/api/ai/nahlasit.js": "77951714a5c5dd6ba67984911d865ac5ba02dfe717038e581c226daacfb0e888",
+  "functions/api/ai/nastaveni.js": "30628d2551e346f86ab08a7fcd0f1b00118b1b334733a4296be5eb508c3a975a",
+  "functions/api/ai/navrh.js": "c2a8fe0823aba6e799fe88373841aea9f9097ba5705a275c4bb6f68ca2d867c1",
+  "functions/api/ai/souhrn.js": "9e509005ac28f341539307843801a99e7e5562d5713dbbead7375dc1033e77d2",
+  "functions/api/jazyk.js": "e0288d664de0e432747a1b62b69485fab5926e06e6c6072ee7144317c89f635a",
+  "functions/api/odchod.js": "03ecf8f407df1114b0b467450169f9e7096784d86ca8f1ad19bf4981b26308cf",
+  "functions/api/play.js": "f3bb24e0acd4a3df2191f65e19f257a5477f3b30d87596f7096f7630ff1f9a16",
+  "functions/api/ucet/_middleware.js": "ef68075ed053e0d9eb0cea7a68f05bb8c9b3f66ac4bb7fbd427b52a9dba85c2a",
+  "functions/api/ucet/smazat.js": "af1fef2608a4f903fb4d92e4ff5c56b09dbc185c4fa8a303877d5b5c312635e3",
+  "functions/api/ukazka-uctu.js": "b995f9938e083f224bba4e22bc57934ef83abe8c1dc5ac663c29842ba4cfbc44",
+  "functions/api/ukazka.js": "c93c9a38a34af8b8f73fbd74d85996ef8306ad9a3f5f3c62fe4ff90f063b06a7",
+  "ochrana.js": "6d3299f56e1a3ab0cadeebf70bbb5b59fed8d133673cb41d7c8f43ffa8f8498c",
+  "play_nakupy.js": "92f56165660bae58a15e330234ff9759142b0613946c6ca30778678ad5ca5257",
+  "schranka_sifra.js": "58b8eff5e97162b5d865f82349f4fa06d6498f6d13bec2b7cd214c5cd1ec1d60",
+  "zamek.js": "355c57a87aaafb2197764e4b515648bcb613412acf8b76c53aec7eb5b5bf83d2"
+ },
+ "repa": {
+  "simtegen-apps/simtegen-appka-pro-mechaniky-a-servisy-na-uskladn": {
+   "db/migrace/0005_predplatne.sql": [
+    "c91eb223150a29e954e174fa8ceb4559d018fedacec9270d71daa709f66ff508"
+   ],
+   "db/migrace/0006_platby.sql": [
+    "ae6123192c477ca7a20cbe4a5a2207b89eae116e42969fb6874cbb739c399ff3"
+   ],
+   "functions/api/navsteva.js": [
+    "a1753c3b5a1a3770d9645fe5b06439fdd9a35aa6369a5cfe5ce8f3984aa6f0a3"
+   ],
+   "functions/api/odhlaseni.js": [
+    "f4fe070c04562a4d7652be8f0770e036c13cf3797e7916f9eb113035cc0471d7"
+   ],
+   "functions/api/overeni.js": [
+    "992c255cf88a8aff0da294b84ea64d586a05d863f4eaea197263b7daa9287028"
+   ],
+   "functions/api/prihlaseni.js": [
+    "e0f42679796cbf5311e65dd3b338fe37eeff5677c158bbb65a2e2012b9ae2c43"
+   ]
+  },
+  "simtegen-apps/simtegen-mobilni-aplikace-pro-truhlare-na-navrh-k": {
+   "db/migrace/0010_zkusebni_prechod.sql": [
+    "0244a31e15893e053b95c77e8e9f5c78b9a1512b1a979d656bd69d8b2e1514a6"
+   ],
+   "functions/api/navsteva.js": [
+    "72ea57105d73440b5a15dd5815085e508174dba1a445032e31eb5c0d23a26c24"
+   ],
+   "functions/api/odhlaseni.js": [
+    "f4fe070c04562a4d7652be8f0770e036c13cf3797e7916f9eb113035cc0471d7"
+   ],
+   "functions/api/overeni.js": [
+    "6ecedbfdb581707a3281fd7fae69d936a608533108e8343b63a4452c403bd096"
+   ],
+   "functions/api/prihlaseni.js": [
+    "757bda39e63a81ff9d60aa6747af5cb1fa9d3f03fd9d7678e1df9350c214032a"
+   ]
+  }
+ }
+}
