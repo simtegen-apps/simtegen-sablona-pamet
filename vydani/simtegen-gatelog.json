@@ -1,0 +1,21 @@
+{
+ "oznaceni": "rucne-20261221123521-1d8638ba8b1e215f",
+ "stav": "failure",
+ "balicek": "cz.simtegen.gatelog",
+ "verze": "2026.12.21.1138",
+ "kod": 1563098,
+ "cilove_api": 36,
+ "docasny_klic": false,
+ "nahrano": false,
+ "stav_play": null,
+ "zaznam": true,
+ "obchod_selhal": false,
+ "zaznam_play": null,
+ "bezpecnost_dat": null,
+ "nakupy": true,
+ "predplatne_play": null,
+ "produkce": null,
+ "produkce_duvod": null,
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/50791797102",
+ "cas": "2026-12-21T11:39:53+00:00"
+}
