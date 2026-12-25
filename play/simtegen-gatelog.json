@@ -1,11 +1,11 @@
 {
- "cas": "2026-12-24T12:48:26+00:00",
+ "cas": "2026-12-25T12:38:13+00:00",
  "balicek": "cz.simtegen.gatelog",
  "v_play": true,
  "kod": 1567433,
  "otisk": "B8:B0:9E:39:C1:07:D3:92:87:C7:9C:3C:96:9B:C0:32:47:8F:02:22:EF:7B:D3:0F:3F:C7:B0:FB:54:19:71:27",
  "vitals": {
-  "den": "2026-12-22",
+  "den": "2026-12-23",
   "pady": null,
   "pady_uzivatele": null,
   "zamrznuti": null,
@@ -13,5 +13,6 @@
   "uzivatele": null
  },
  "recenze": [],
+ "produkce_stav": "kontrola",
  "chyba": null
 }
