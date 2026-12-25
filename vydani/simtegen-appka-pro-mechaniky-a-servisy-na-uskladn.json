@@ -1,9 +1,9 @@
 {
- "oznaceni": "nasazeni-20261225011023-5a5c65b94dd95e59",
+ "oznaceni": "nasazeni-20261225115721-9bad718ea749e5b3",
  "stav": "success",
  "balicek": "cz.simtegen.pneusklad",
- "verze": "2026.12.25.0013",
- "kod": 1568173,
+ "verze": "2026.12.25.1100",
+ "kod": 1568820,
  "cilove_api": 36,
  "docasny_klic": false,
  "nahrano": true,
@@ -16,7 +16,7 @@
  "predplatne_play": true,
  "produkce": "preskoceno",
  "produkce_duvod": "aplikace ještě není v produkci — první vydání odesíláš ty: v Claude Code řekni „pošli <repo> do produkce“ (`py main.py --produkce <repo>` stačí jen u aplikace, která už někdy vyšla)",
- "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/51691758030",
- "cas": "2026-12-25T00:15:54+00:00",
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/51774045582",
+ "cas": "2026-12-25T11:02:28+00:00",
  "produkce_kod": "neni_v_produkci"
 }
