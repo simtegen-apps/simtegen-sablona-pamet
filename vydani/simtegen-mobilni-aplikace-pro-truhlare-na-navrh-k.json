@@ -1,9 +1,9 @@
 {
- "oznaceni": "nasazeni-20261227094201-762870fc05ba0cae",
+ "oznaceni": "nasazeni-20261227095706-1a7b09c774446c88",
  "stav": "success",
  "balicek": "cz.simtegen.kusovnik",
- "verze": "2026.12.27.0845",
- "kod": 1571565,
+ "verze": "2026.12.27.0859",
+ "kod": 1571579,
  "cilove_api": 36,
  "docasny_klic": false,
  "nahrano": false,
@@ -16,7 +16,7 @@
  "predplatne_play": null,
  "produkce": null,
  "produkce_duvod": null,
- "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52082982876",
- "cas": "2026-12-27T08:46:45+00:00",
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52084603510",
+ "cas": "2026-12-27T09:01:31+00:00",
  "produkce_kod": null
 }
