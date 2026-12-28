@@ -1,9 +1,9 @@
 {
- "oznaceni": "nasazeni-20261228095709-8c4b1c2bdee8b3f7",
+ "oznaceni": "nasazeni-20261228124042-8803bbeb16ded925",
  "stav": "success",
  "balicek": "cz.simtegen.gatelog",
- "verze": "2026.12.28.0900",
- "kod": 1573020,
+ "verze": "2026.12.28.1143",
+ "kod": 1573183,
  "cilove_api": 36,
  "docasny_klic": false,
  "nahrano": true,
@@ -15,8 +15,8 @@
  "nakupy": true,
  "predplatne_play": true,
  "produkce": "preskoceno",
- "produkce_duvod": "obal aplikace se nezměnil — nový web je v aplikaci sám, vydání netřeba",
- "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52261225061",
- "cas": "2026-12-28T09:02:01+00:00",
- "produkce_kod": "obal_stejny"
+ "produkce_duvod": "Google teď kontroluje jiné změny aplikace — SimteGen povýšení zkusí znovu zítra",
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52287420658",
+ "cas": "2026-12-28T11:47:04+00:00",
+ "produkce_kod": "v_kontrole"
 }
