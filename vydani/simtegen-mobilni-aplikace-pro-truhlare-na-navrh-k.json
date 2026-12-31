@@ -1,9 +1,9 @@
 {
- "oznaceni": "nasazeni-20261231013039-29cce5ba6eabba0b",
+ "oznaceni": "nasazeni-20261231123023-5d77bea78f84706a",
  "stav": "success",
  "balicek": "cz.simtegen.kusovnik",
- "verze": "2026.12.31.0033",
- "kod": 1576833,
+ "verze": "2026.12.31.1133",
+ "kod": 1577493,
  "cilove_api": 36,
  "docasny_klic": false,
  "nahrano": true,
@@ -16,7 +16,7 @@
  "predplatne_play": true,
  "produkce": "preskoceno",
  "produkce_duvod": "obal aplikace se nezměnil — nový web je v aplikaci sám, vydání netřeba",
- "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52870947504",
- "cas": "2026-12-31T00:35:27+00:00",
+ "run_url": "https://github.com/simtegen-apps/simtegen-sablona-pamet/actions/runs/52956685905",
+ "cas": "2026-12-31T11:35:24+00:00",
  "produkce_kod": "obal_stejny"
 }
