@@ -1,0 +1,187 @@
+# Zápis produktu do AI brány: klíč produktu do jeho Pages projektu, otisk
+# klíče do databáze brány. Dřív to dělal majitel ručně skriptem
+# ops/ai-nasad.ps1 -Produkt; teď to po jeho schválení (kandidát s funkcí AI,
+# pokus revize s funkcí AI) spouští SimteGen (ai_zapis.py).
+#
+# Klíč vznikne tady a nikdo ho neuvidí: ani mini PC, ani SimteGen, ani log
+# (maskovaný, do Pages jde přes stdin). Token Cloudflare je org secret
+# CLOUDFLARE_API_TOKEN, který už umí Pages i D1 — nic nového nepřibývá.
+# Brána zápisem nic neutratí: nový produkt má strop 0, dokud mu ho hodinový
+# pokyn z mini PC nenastaví (a ten nikdy nad strop majitele).
+#
+# Token bota ho spustit smí, proto první krok pustí běh jen s podpisem
+# SimteGenu nebo pro správce ze SIMTEGEN_SPRAVCI — jako Domena a Platba.
+#
+# Výsledek jde do větve metriky (ai/<projekt>.json) — vždy, i po selhání.
+
+name: AI produkt
+run-name: "AI produkt ${{ inputs.projekt }} (${{ inputs.oznaceni }})"
+
+on:
+  workflow_dispatch:
+    inputs:
+      projekt:
+        description: "Název repa produktu (= projekt v Cloudflare Pages)"
+        required: true
+      oznaceni:
+        description: "Značka běhu (vyplňuje SimteGen)"
+        required: false
+        default: ""
+      podpis:
+        description: "Podpis SimteGenu (vyplňuje firma; ruční běh správce ho nepotřebuje)"
+        required: false
+        default: ""
+
+env:
+  # One exact wrangler for every call (a SimteGen test keeps it equal
+  # everywhere); bump by hand to a release at least two weeks old.
+  WRANGLER: wrangler@3.114.17
+
+jobs:
+  zapis:
+    # Only from main. The workflow file is the same on every branch (the
+    # bot token may not touch workflows), the scripts it runs are not: a
+    # branch pushed with a stolen token could carry its own .github/nastroje
+    # (over_pokyn.py included) next to these secrets. And only in the
+    # template repo: products inherit a copy of this file, and that copy
+    # must never run with the org secrets.
+    if: github.ref == 'refs/heads/main' && github.repository == 'simtegen-apps/simtegen-sablona-pamet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The bot token may dispatch this, so a stolen token must not be
+      # enough: a run passes only with SimteGen's signature or when a listed
+      # human started it (.github/nastroje/over_pokyn.py).
+      - name: Over pokyn (podpis SimteGenu nebo spravce)
+        env:
+          PODPIS_KLIC: ${{ vars.SIMTEGEN_PODPIS }}
+          SPRAVCI: ${{ vars.SIMTEGEN_SPRAVCI }}
+          # Who chose the inputs, not who pressed Re-run (security audit
+          # 19. 11. 2026).
+          AKTER: ${{ github.actor }}
+          WORKFLOW: ${{ github.workflow }}
+        run: python3 .github/nastroje/over_pokyn.py
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+          package-manager-cache: false
+
+      # One exact wrangler from the committed lockfile (integrity hashes), no
+      # install scripts, nothing looked up in the registry at run time. The
+      # files are checked against hashes in this workflow file, which the bot
+      # token cannot write (py ops/otisky_vydani.py rewrites them).
+      - name: Wrangler
+        run: |
+          set -euo pipefail
+          sha256sum --check --strict <<'OTISKY'
+          4fcbcc058abacae2ac38480d798fdfecb8690e33274211055a3a8cff302a261f  .github/nastroje/wrangler.package.json
+          1d85c79d1b64c522d125c07ab8d6eea85f7e3eac60e8c308f4154a3725016b5d  .github/nastroje/wrangler.lock.json
+          OTISKY
+          w="$RUNNER_TEMP/wrangler"
+          mkdir -p "$w"
+          cp .github/nastroje/wrangler.package.json "$w/package.json"
+          cp .github/nastroje/wrangler.lock.json "$w/package-lock.json"
+          (cd "$w" && npm ci --ignore-scripts --no-audit --no-fund --silent)
+          [ "$(jq -r .version "$w/node_modules/wrangler/package.json")" = "${WRANGLER##*@}" ] || {
+            echo "Zamceny wrangler neni verze z WRANGLER."; exit 1; }
+          echo "$w/node_modules/.bin" >> "$GITHUB_PATH"
+
+      - name: Zapis produktu do AI brany
+        id: zapis
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJEKT: ${{ inputs.projekt }}
+          OZNACENI: ${{ inputs.oznaceni }}
+          GH_TOKEN: ${{ github.token }}
+          VLASTNIK: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          mkdir -p ai
+          # The outcome file exists from the first line on: a step that dies
+          # halfway still tells SimteGen it failed instead of leaving it to
+          # wait an hour for nothing.
+          vysledek() {
+            jq -n --arg o "$OZNACENI" --arg s "$1" --arg c "${2:-}" \
+              '{oznaceni: $o, stav: $s, chyba: $c}' > ai/vysledek.json
+          }
+          vysledek chyba "běh skončil dřív, než produkt zapsal"
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            vysledek chyba "org secrets Cloudflare nejsou dostupné"; exit 1
+          fi
+          # A product repo of ours, never a template, the company web or the
+          # mailbox: the name goes into SQL text and a Pages project name.
+          if ! [[ "$PROJEKT" =~ ^simtegen-[a-z0-9][a-z0-9-]{0,53}$ ]]; then
+            vysledek chyba "projekt musí být repo produktu simtegen-…"; exit 1
+          fi
+          case "$PROJEKT" in
+            simtegen-sablona|simtegen-sablona-pamet|simtegen-web|simtegen-posta)
+              vysledek chyba "tohle repo není produkt"; exit 1 ;;
+          esac
+          # A stolen signing key must not mint keys for names we never
+          # built: the product's repo has to exist in the organisation.
+          if ! gh api "repos/$VLASTNIK/$PROJEKT" --jq .name > /dev/null 2>&1; then
+            vysledek chyba "repo produktu v organizaci neexistuje"; exit 1
+          fi
+          # The Pages project may not exist yet (a product approved minutes
+          # ago has never deployed); the secret must be there before its
+          # first deployment, so the project is made here the way deploy.yml
+          # makes it, and an existing one is left as it is.
+          if ! vystup=$(wrangler pages project create "$PROJEKT" --production-branch=main 2>&1); then
+            # A here-string, not a pipe: with pipefail, grep -q quitting early
+            # can fail printf with SIGPIPE and turn "exists" into an error.
+            if ! grep -qiE 'already exists|code: 8000002' <<< "$vystup"; then
+              vysledek chyba "Pages projekt nejde založit"; exit 1
+            fi
+          fi
+          KLIC=$(openssl rand -hex 32)
+          echo "::add-mask::$KLIC"
+          OTISK=$(printf '%s' "$KLIC" | sha256sum | cut -d' ' -f1)
+          # The gateway stores only the key's SHA-256 (ai_worker: produkty);
+          # a new row has cap 0 until the mini PC's hourly order sets one.
+          SQL="INSERT INTO produkty (slug, klic_otisk) VALUES ('$PROJEKT', '$OTISK')
+               ON CONFLICT(slug) DO UPDATE SET klic_otisk = excluded.klic_otisk;"
+          if ! wrangler d1 execute simtegen-ai-brana-db --remote --command "$SQL" > /dev/null 2>&1; then
+            vysledek chyba "otisk klíče se do brány nepodařilo zapsat"; exit 1
+          fi
+          if ! printf '%s' "$KLIC" | wrangler pages secret put AI_KLIC --project-name "$PROJEKT" > /dev/null 2>&1; then
+            vysledek chyba "klíč se do Pages projektu nepodařilo uložit"; exit 1
+          fi
+          KLIC=""
+          vysledek zapsano
+          echo "Produkt $PROJEKT má klíč k AI bráně; platí od dalšího nasazení."
+
+      - name: Uloz vysledek pro SimteGen
+        if: always() && steps.zapis.outcome != 'skipped'
+        env:
+          PROJEKT: ${{ inputs.projekt }}
+          OZNACENI: ${{ inputs.oznaceni }}
+          GH_TOKEN: ${{ github.token }}
+          REPO_FULL: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          test -f ai/vysledek.json || { echo "Krok výsledek nezapsal."; exit 1; }
+          # Never a path out of ai/: the name was checked above only when
+          # that step ran this far.
+          [[ "$PROJEKT" =~ ^[a-z0-9][a-z0-9-]{0,62}$ ]] || { echo "Neplatný projekt."; exit 1; }
+          git config --global user.name "SimteGen AI produkt"
+          git config --global user.email "simtegen@users.noreply.github.com"
+          git clone -q --depth 1 --branch metriky "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git" vetev 2>/dev/null || {
+            mkdir vetev && git -C vetev init -q -b metriky
+            git -C vetev remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${REPO_FULL}.git"
+          }
+          mkdir -p vetev/ai
+          cp ai/vysledek.json "vetev/ai/${PROJEKT}.json"
+          git -C vetev add -A
+          git -C vetev commit -q -m "ai produkt ${PROJEKT} ${OZNACENI}" || { echo "beze zmeny"; exit 0; }
+          # Metriky, Vydani, Domena and Play write the same branch; on a race, rebase and retry.
+          for pokus in 1 2 3; do
+            git -C vetev push -q origin metriky && exit 0
+            git -C vetev pull -q --rebase origin metriky || true
+          done
+          echo "Výsledek se do větve metriky nepodařilo zapsat."
+          exit 1

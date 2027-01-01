@@ -1,0 +1,9 @@
+{
+ "_": "Jazyky aplikací, jeden seznam pro stránku, server, kontroly i SimteGen. Infrastruktura šablony, NEUPRAVOVAT V PRODUKTU. stav: vypnuto | zkouska (jen repa v aplikace) | vsude. povinne: co musí být hotové, než jazyk projde kontrolou (kontrola_jazyku.HOTOVE). Chybějící text: jazyk zákazníka, pak angličtina, pak čeština.",
+ "jazyky": {
+  "cs": {"nazev": "Čeština", "mistni": "cs-CZ", "stav": "vsude"},
+  "en": {"nazev": "English", "mistni": "en-GB", "stav": "vsude"},
+  "pl": {"nazev": "Polski", "mistni": "pl-PL", "stav": "vypnuto", "povinne": ["server", "zasady", "podnikatel"]},
+  "de": {"nazev": "Deutsch", "mistni": "de-DE", "stav": "vypnuto", "povinne": ["server", "zasady", "podnikatel", "impressum"]}
+ }
+}
