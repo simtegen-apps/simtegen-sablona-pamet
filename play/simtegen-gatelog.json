@@ -1,11 +1,11 @@
 {
- "cas": "2027-01-01T13:57:38+00:00",
+ "cas": "2027-01-02T12:38:33+00:00",
  "balicek": "cz.simtegen.gatelog",
  "v_play": true,
- "kod": 1578942,
+ "kod": 1579713,
  "otisk": "B8:B0:9E:39:C1:07:D3:92:87:C7:9C:3C:96:9B:C0:32:47:8F:02:22:EF:7B:D3:0F:3F:C7:B0:FB:54:19:71:27",
  "vitals": {
-  "den": "2026-12-30",
+  "den": "2026-12-31",
   "pady": null,
   "pady_uzivatele": null,
   "zamrznuti": null,
